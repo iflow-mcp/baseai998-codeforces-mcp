@@ -5,7 +5,7 @@ from cf_request import make_cf_request
 
 mcp = FastMCP("codeforces-MCP")
 
-# user    
+# user
 @mcp.tool()
 async def get_user_rating(handle : str) -> str :
     """
@@ -18,7 +18,7 @@ async def get_user_rating(handle : str) -> str :
     else :
         ratings = [f"rating : {rating['newRating']}" for rating in data['result']]
         return "\n---\n".join(ratings)
-    
+
 @mcp.tool()
 async def get_user_info(handle : str) -> str :
     """
@@ -42,7 +42,7 @@ async def get_user_info(handle : str) -> str :
             f"贡献度: {user.get('contribution', 0)}"
         ]
         return "\n---\n".join(info)
-    
+
 # blog 待更新
 
 # contest 开发中
@@ -54,14 +54,14 @@ async def get_contest_list(maxn : int = 50, contest_type : str = "None") -> str 
     contest_type : "gym" or "contest" or "None"
     """
     maxn = min(maxn, 50)  # 限制最大值为50
-    
+
     # url 分类
     url = f"{CF_API_BASE}contest.list"
     if "gym" in contest_type.lower() :
         url += "?gym=true"
     elif "contest" in contest_type.lower() :
         url += "?contest=true"
-    
+
     data = await make_cf_request(url)
     if type(data) == str :
         return data # 返回错误信息
@@ -93,10 +93,10 @@ async def get_user_performance_in_contest(handle : str, contest_id : int) -> str
     """
     url = f"{CF_API_BASE}contest.ratingChanges?contestId={contest_id}"
     data = await make_cf_request(url)
-    
+
     if type(data) == str:
         return data  # 返回错误信息
-    
+
     for performance in data["result"]:
         if performance["handle"].lower() == handle.lower():
             performance_info = [
@@ -109,10 +109,14 @@ async def get_user_performance_in_contest(handle : str, contest_id : int) -> str
                 f"新Rating: {performance['newRating']}"
             ]
             return "\n".join(performance_info)
-    
+
     return f"未找到用户 {handle} 在比赛 {contest_id} 中的表现信息。"
 
 # prolemsets 开发中
 
-if __name__ == "__main__" :
+def main():
+    """Main entry point for the MCP server"""
     mcp.run(transport='stdio')
+
+if __name__ == "__main__" :
+    main()
